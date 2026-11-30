@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Sistema di design: neri neutri, testo in tre livelli, linee sottili, un accento (viola del logo) */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --ink: #0a0a0b;
+    --ink-2: #111113;
+    --ink-3: #18181b;
+    --line: rgba(255, 255, 255, 0.08);
+    --primary: #7b61ff;
+  }
+
+  html {
+    background-color: var(--ink);
+  }
+
+  body {
+    @apply bg-ink text-white antialiased;
+    /* iPhone in orizzontale (viewport-fit=cover): niente contenuti sotto la "tacca" */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    font-feature-settings: "cv11", "ss01", "ss03";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: rgba(123, 97, 255, 0.35);
+    color: #fff;
+  }
+
+  /* Titoli: Inter Tight, interlinea stretta */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+
+@layer components {
+  /* Segnaposto di caricamento: stesso colore e stessa pulsazione in tutto il sito */
+  .skeleton {
+    @apply animate-pulse rounded-md bg-white/[0.05] motion-reduce:animate-none;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+.avatar img {
+  @apply object-fill;
+}
+
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient 3s ease infinite;
+}
+
+.red-gradient {
+  background: linear-gradient(92deg, #ff5956 2.87%, #ee1e38 96.18%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.keyvisual-reflection {
+  @apply absolute top-0 left-0 w-full h-full opacity-70 blur-[10px];
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.196) 50%, rgba(255, 255, 255, 0) 80%);
+  transform-origin: top right;
+  transform: translate(-100%) skew(-15deg);
+  transition: transform 0.7s ease;
+}
+
+.group:hover .keyvisual-reflection {
+  transform: translate(50%) skew(-15deg);
+}

@@ -1,0 +1,11 @@
+node_modules
+
+/.cache
+/build
+.env
+.eslintrc.cjs
+.github
+
+# Impostazioni locali di Claude Code e metadati di Windows
+.claude/
+*:Zone.Identifier

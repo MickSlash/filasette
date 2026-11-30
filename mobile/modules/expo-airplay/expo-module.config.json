@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "ios"],
+  "apple": {
+    "modules": ["ExpoAirplayModule"]
+  },
+  "ios": {
+    "modules": ["ExpoAirplayModule"]
+  }
+}

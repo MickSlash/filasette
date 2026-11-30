@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+.vscode
+old/
+App_old.tsx
+/ios/
+/android/
+dist/
+*.apk
+*.tar.gz
+CLAUDE.md
+*.md

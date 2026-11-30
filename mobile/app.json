@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "Filasette",
+    "slug": "filasette",
+    "version": "1.0.0",
+    "scheme": "filasette",
+    "orientation": "portrait",
+    "icon": "./assets/brand/filasette-icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/brand/filasette-splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1020"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.mickslash.filasette",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/filasette-icon-foreground.png",
+        "backgroundColor": "#1A1338"
+      },
+      "softwareKeyboardLayoutMode": "pan",
+      "package": "io.github.mickslash.filasette",
+      "versionCode": 2
+    },
+    "web": {
+      "favicon": "./assets/brand/filasette-icon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0"
+          }
+        }
+      ],
+      [
+        "expo-font"
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "L'app ha bisogno di accedere alle foto per scegliere l'immagine del profilo.",
+          "cameraPermission": "L'app ha bisogno di accedere alla fotocamera per scattare la foto del profilo."
+        }
+      ],
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

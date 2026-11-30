@@ -1,0 +1,7 @@
+target
+media
+media-cache
+tests
+.env
+.env.*
+.git

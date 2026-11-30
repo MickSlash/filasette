@@ -1,0 +1,47 @@
+[package]
+name = "filasette"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+resolver = "3"
+description = "REST API of the Filasette public edition: a movie and TV catalog built on TMDB metadata (Axum, SQLx, Redis)"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+axum = { version = "0.8", features = ["multipart"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+chrono-tz = "0.10"
+dotenvy = "0.15"
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+pbkdf2 = "0.12"
+percent-encoding = "2"
+rand = "0.8"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip", "brotli"] }
+redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "macros", "migrate"] }
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "compression-gzip", "compression-br", "trace", "fs", "limit"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+unicode-normalization = "0.1"
+webp = "0.3"
+sysinfo = { version = "0.33", default-features = false, features = ["system", "disk"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Versione debug: il codice del progetto si compila veloce, ma le librerie (immagini, WebP,
+# database) restano ottimizzate. Senza, creare un titolo (conversione delle immagini) è lentissimo.
+[profile.dev.package."*"]
+opt-level = 3

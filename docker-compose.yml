@@ -1,0 +1,73 @@
+# Filasette – public edition: the whole stack on one machine.
+#   docker compose up -d --build        web on http://localhost:3000, API on http://localhost:8080
+#   docker compose up -d postgres redis only the databases, for `cargo run` / `npm run dev`
+#   docker compose down -v              stop and wipe the data
+# Keys (TMDB, PayPal sandbox, session secret) are read from .env next to this file.
+name: filasette
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: filasette
+      POSTGRES_PASSWORD: filasette
+      POSTGRES_DB: filasette
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U filasette -d filasette"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    # Host port 16379: Windows often reserves the 6337-6436 range (Hyper-V/WSL)
+    ports: ["127.0.0.1:16379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://filasette:filasette@postgres:5432/filasette
+      REDIS_URL: redis://redis:6379/0
+      PUBLIC_API_BASE: http://localhost:8080/api
+      MEDIA_BASE_URL: http://localhost:8080/media/
+      TMDB_API_TOKEN: ${TMDB_API_TOKEN:-}
+      STAFF_PASSWORD: ${STAFF_PASSWORD:-}
+      SITE_URL: http://localhost:3000
+      PAYPAL_MODE: ${PAYPAL_MODE:-sandbox}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
+      PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}
+      PAYPAL_PLAN_MONTHLY_ID: ${PAYPAL_PLAN_MONTHLY_ID:-}
+      PAYPAL_PLAN_YEARLY_ID: ${PAYPAL_PLAN_YEARLY_ID:-}
+    ports: ["8080:8080"]
+    volumes:
+      - media:/app/media
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_SITE_ORIGIN: http://localhost:3000
+    environment:
+      API_URL: http://api:8080/api
+      PUBLIC_API_URL: http://localhost:8080/api
+      MEDIA_URL: http://localhost:8080/media/
+      SESSION_SECRET: ${SESSION_SECRET:-filasette-local-development-only-secret}
+    ports: ["3000:3000"]
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  media:

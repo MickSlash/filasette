@@ -1,0 +1,24 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Build output and dependencies
+target/
+node_modules/
+build/
+dist/
+.cache/
+.expo/
+
+# Logs and local data (migrations and the synthetic seed stay versioned)
+*.log
+*dump*
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+
+# Local media written by the API when run outside Docker
+media/
+media-cache/

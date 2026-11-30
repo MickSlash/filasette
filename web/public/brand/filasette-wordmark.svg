@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 374 64" role="img" aria-label="Filasette">
+  <defs><clipPath id="fw-cap"><rect x="0" y="0" width="374" height="64"/></clipPath></defs>
+  <g clip-path="url(#fw-cap)" fill="none" stroke-width="12" stroke-linejoin="miter" stroke-linecap="butt">
+    <g stroke="#F8FAFC">
+      <path d="M6 64 V6 H34 M6 32 H28"/>
+      <path d="M50 0 V64"/>
+      <path d="M72 0 V58 H100"/>
+      <path d="M110 66 L127 -1 L144 66 M117 45 H137" stroke-linejoin="bevel"/>
+    </g>
+    <g stroke="#FFB547">
+      <path d="M198 6 H177 A13 13 0 0 0 177 32 H179 A13 13 0 0 1 179 58 H158"/>
+      <path d="M242 6 H214 V58 H242 M214 32 H236"/>
+      <path d="M252 6 H286 M269 6 V64"/>
+      <path d="M296 6 H330 M313 6 V64"/>
+      <path d="M374 6 H346 V58 H374 M346 32 H368"/>
+    </g>
+  </g>
+</svg>

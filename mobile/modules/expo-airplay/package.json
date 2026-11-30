@@ -1,0 +1,10 @@
+{
+  "name": "expo-airplay",
+  "version": "1.0.0",
+  "description": "Native iOS AirPlay AVRoutePickerView for Expo",
+  "license": "MIT",
+  "author": "Filasette",
+  "homepage": "https://example.com/filasette",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}
