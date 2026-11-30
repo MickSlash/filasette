@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import tw from 'twrnc';
-import LottieView from 'lottie-react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { format, isValid, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -157,15 +156,8 @@ const Abbonamento = () => {
         }
       >
         <View style={tw`items-center`}>
-          {/* Animazione Lottie Premium */}
-          <View style={tw`items-center justify-center my-2`}>
-            <LottieView
-              source={require('../../../assets/animations/premium.json')}
-              style={{ width: 170, height: 170 }}
-              autoPlay
-              loop
-              resizeMode="contain"
-            />
+          <View style={tw`items-center justify-center my-4 w-28 h-28 rounded-full bg-[#FFB547]/15 border border-[#FFB547]/40`}>
+            <MaterialCommunityIcons name="crown" size={56} color="#FFB547" />
           </View>
 
           {isPremium && <PremiumBadge size="md" style={tw`self-center mb-2`} />}

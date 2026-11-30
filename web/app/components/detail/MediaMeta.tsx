@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Star } from "lucide-react";
 import clsx from "clsx";
-import fullHdIcon from "~/assets/img/quality/full-hd.svg";
-import hdIcon from "~/assets/img/quality/hd.svg";
 import type { DetailMediaKind } from "./types";
 import { languageFlag, type LanguageFlagInfo } from "~/components/catalog/LanguageFlag";
 
@@ -11,8 +9,8 @@ import { languageFlag, type LanguageFlagInfo } from "~/components/catalog/Langua
 /** Icona della qualità video ("FULL HD", "Full-HD", "HD"…); null se non riconosciuta. */
 export function qualityIcon(quality: string) {
   const normalized = quality.toUpperCase().replace(/[\s_-]/g, "");
-  if (normalized === "FULLHD" || normalized === "FHD" || normalized === "1080P") return { src: fullHdIcon, label: "Full HD" };
-  if (normalized === "HD" || normalized === "720P") return { src: hdIcon, label: "HD" };
+  if (normalized === "FULLHD" || normalized === "FHD" || normalized === "1080P") return { label: "Full HD" };
+  if (normalized === "HD" || normalized === "720P") return { label: "HD" };
   return null;
 }
 
@@ -86,7 +84,9 @@ export function MediaMetaRow({ kind, rating, items, language, quality, ageRating
       {flag && <LanguageFlag flag={flag} />}
       {qualityImg && (
         <li className={metaItem}>
-          <img src={qualityImg.src} alt={qualityImg.label} title={qualityImg.label} className="h-5 w-auto" />
+          <span className="inline-flex h-5 items-center rounded-[4px] bg-white/90 px-1.5 text-[11px] font-bold uppercase leading-none tracking-wider text-black">
+            {qualityImg.label}
+          </span>
         </li>
       )}
       {badges.map((badge) => (

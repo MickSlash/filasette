@@ -20,5 +20,7 @@ dist/
 *.db
 
 # Local media written by the API when run outside Docker
-media/
-media-cache/
+/media/
+/media-cache/
+api/media/
+api/media-cache/
