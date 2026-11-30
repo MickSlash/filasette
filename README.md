@@ -51,7 +51,7 @@ under CC BY, and Premium payments run in **PayPal Sandbox** mode, so no real mon
 | API (`api/`) | Rust 1.86, axum 0.8, tokio, sqlx 0.8 (PostgreSQL), Redis, reqwest (rustls), image/WebP, ffmpeg |
 | Web (`web/`) | Remix 2 (SSR / backend-for-frontend), React 18, TypeScript, Tailwind CSS, hls.js |
 | Mobile (`mobile/`) | Expo SDK 53, React Native 0.79, Expo Router, TanStack Query, react-native-video, a Swift AirPlay module |
-| Data | PostgreSQL 16 with versioned migrations, Redis 7, a media volume for images |
+| Data | PostgreSQL 16 with versioned migrations (a few community tables are still created at startup), Redis 7, a media volume for images |
 | Tooling | Docker Compose, GitHub Actions (build, tests, clippy, typecheck, secret scan), Python seed and integration scripts |
 
 ## Architecture
@@ -73,12 +73,13 @@ flowchart LR
   mobile app calls the same endpoints directly. The HTTP contract of the billing module is written down in
   [docs/billing-api.md](docs/billing-api.md).
 - **API structure.** Modules for `accounts`, `catalog`, `community`, `admin`, `billing`, `metrics` and image
-  thumbnails. Typed errors are returned in one JSON shape (`{"detail": ...}`); handlers ask for a user or a staff
-  member through axum extractors.
+  thumbnails. Typed errors are returned as JSON, mostly `{"detail": ...}` (validation errors list the fields); handlers
+  ask for a user or a staff member through axum extractors.
 - **Performance.** Catalogue pages use a fixed number of queries (`= ANY($1)` instead of N+1), serialised JSON is
-  cached in Redis, card images are resized to WebP on demand and cached on disk.
-- **Payments.** OAuth2 client-credentials token cached until expiry, webhook signatures verified with PayPal and
-  processed once per event id, retries only on safe calls, and a hard guard that keeps billing off unless the
+  cached in Redis for anonymous visitors, card images are resized to WebP on demand and cached on disk.
+- **Payments.** OAuth2 client-credentials token cached until expiry, webhook signatures verified with PayPal, each
+  event recorded by id and the subscription state always read back from PayPal (so a repeated delivery has no
+  double effect), retries only on safe calls, and a hard guard that keeps billing off unless the
   mode is `sandbox`.
 
 ## Quick start
@@ -136,7 +137,7 @@ Running the parts outside Docker: start only the databases with `docker compose 
 | Check | Command | Result on 30/11/2026 |
 |---|---|---|
 | API unit and PayPal-mock tests | `cd api && cargo test` | 64 passed |
-| API lint | `cd api && cargo clippy --all-targets` | 13 warnings, all in code inherited from the original API |
+| API lint | `cd api && cargo clippy --all-targets` | 13 warnings, all in code carried over from the private Rust API this edition comes from |
 | End-to-end API checks | `python api/tests/integration_check.py` | all passed |
 | Community checks | `python api/tests/community_check.py` | 52 passed |
 | Web | `cd web && npm run typecheck && npm run build` | pass |
@@ -163,6 +164,9 @@ type-checked and bundled but not yet run on a device in this edition.
 - The web session cookie is `Secure`, so logging in over plain HTTP only works on `localhost`.
 - The TMDB logo is not included yet; the attribution sentence is on the credits page and in the footer.
 - Deleting a user does not cancel their PayPal subscription.
+- Login tokens do not expire and are not revoked when the password changes; the login lockout counts failures per
+  username, so it can be triggered by anyone, and sign-up has no rate limit.
+- List pages include every comment of each title, with no limit.
 
 ## Roadmap
 

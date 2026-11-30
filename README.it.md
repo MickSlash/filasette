@@ -52,7 +52,7 @@ muove denaro reale.
 | API (`api/`) | Rust 1.86, axum 0.8, tokio, sqlx 0.8 (PostgreSQL), Redis, reqwest (rustls), image/WebP, ffmpeg |
 | Web (`web/`) | Remix 2 (SSR / backend-for-frontend), React 18, TypeScript, Tailwind CSS, hls.js |
 | Mobile (`mobile/`) | Expo SDK 53, React Native 0.79, Expo Router, TanStack Query, react-native-video, modulo AirPlay in Swift |
-| Dati | PostgreSQL 16 con migrazioni versionate, Redis 7, volume per le immagini |
+| Dati | PostgreSQL 16 con migrazioni versionate (alcune tabelle della community sono ancora create all'avvio), Redis 7, volume per le immagini |
 | Strumenti | Docker Compose, GitHub Actions (build, test, clippy, controllo dei tipi, scansione dei segreti), script Python di seed e di integrazione |
 
 ## Architettura
@@ -74,13 +74,14 @@ flowchart LR
   chiama direttamente gli stessi endpoint. Il contratto HTTP del modulo di pagamento è in
   [docs/billing-api.md](docs/billing-api.md).
 - **Struttura dell'API.** Moduli `accounts`, `catalog`, `community`, `admin`, `billing`, `metrics` e miniature
-  delle immagini. Gli errori tipizzati escono sempre nello stesso formato JSON (`{"detail": ...}`); gli handler
+  delle immagini. Gli errori tipizzati escono in JSON, quasi sempre come `{"detail": ...}` (quelli di validazione elencano i campi); gli handler
   chiedono un utente o un membro dello staff tramite gli extractor di axum.
 - **Prestazioni.** Le pagine del catalogo usano un numero fisso di query (`= ANY($1)` invece di N+1), il JSON
-  serializzato è in cache su Redis, le immagini delle card vengono ridimensionate in WebP su richiesta e salvate
+  serializzato è in cache su Redis per i visitatori anonimi, le immagini delle card vengono ridimensionate in WebP su richiesta e salvate
   su disco.
 - **Pagamenti.** Token OAuth2 client-credentials tenuto in cache fino alla scadenza, firme dei webhook verificate
-  con PayPal ed eventi elaborati una sola volta, nuovi tentativi solo sulle chiamate sicure, e un blocco che
+  con PayPal, ogni evento registrato per id e stato dell'abbonamento sempre riletto da PayPal (così una consegna
+  ripetuta non ha effetti doppi), nuovi tentativi solo sulle chiamate sicure, e un blocco che
   lascia i pagamenti spenti se la modalità non è `sandbox`.
 
 ## Avvio rapido
@@ -138,7 +139,7 @@ Per avviare le parti fuori da Docker: avvia solo i database con `docker compose 
 | Controllo | Comando | Risultato al 30/11/2026 |
 |---|---|---|
 | Test unitari dell'API e con PayPal simulato | `cd api && cargo test` | 64 superati |
-| Lint dell'API | `cd api && cargo clippy --all-targets` | 13 avvisi, tutti nel codice ereditato dall'API originale |
+| Lint dell'API | `cd api && cargo clippy --all-targets` | 13 avvisi, tutti nel codice ripreso dall'API Rust privata da cui nasce questa edizione |
 | Verifiche end-to-end dell'API | `python api/tests/integration_check.py` | tutte superate |
 | Verifiche della community | `python api/tests/community_check.py` | 52 superate |
 | Web | `cd web && npm run typecheck && npm run build` | ok |
@@ -166,6 +167,9 @@ l'app mobile è stata verificata (tipi e bundle) ma non ancora avviata su un dis
 - Il cookie di sessione del sito è `Secure`: l'accesso via HTTP semplice funziona solo su `localhost`.
 - Il logo TMDB non è ancora incluso; la frase di attribuzione è nella pagina dei crediti e nel footer.
 - Eliminare un utente non annulla il suo abbonamento PayPal.
+- I token di accesso non scadono e non vengono revocati quando cambia la password; il blocco del login conta i
+  tentativi per username, quindi chiunque può attivarlo, e la registrazione non ha limiti di frequenza.
+- Le pagine elenco includono tutti i commenti di ogni titolo, senza limite.
 
 ## Prossimi passi
 
